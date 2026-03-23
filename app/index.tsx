@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { View, Text } from "react-native";
+import { View, Text, Image } from "react-native";
 import { useRouter } from "expo-router";
 
 export default function SplashScreen() {
@@ -7,7 +7,6 @@ export default function SplashScreen() {
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      // Navigate to the welcome screen after 2 seconds
       router.push("/welcome");
     }, 2000);
     return () => clearTimeout(timer);
@@ -15,9 +14,11 @@ export default function SplashScreen() {
 
   return (
     <View className="flex-1 items-center justify-center bg-white">
-      <Text className="text-5xl font-serif italic text-black font-medium tracking-wide">
-        Lovelle
-      </Text>
+      <Image 
+        source={require("../assets/images/Logo_Lovelle.png")} 
+        style={{ width: 200, height: 200 }}
+        resizeMode="contain"
+      />
     </View>
   );
 }
