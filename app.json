@@ -1,0 +1,58 @@
+{
+  "expo": {
+    "name": "lovelle-app",
+    "slug": "lovelle-app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/Logo_Lovelle.png",
+    "scheme": "lovelleapp",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/images/Logo_Lovelle.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.iko15.lovelleapp"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#ffffff",
+        "foregroundImage": "./assets/images/Logo_Lovelle.png"
+      },
+      "edgeToEdgeEnabled": true,
+      "predictiveBackGestureEnabled": false,
+      "package": "com.iko15.lovelleapp"
+    },
+    "web": {
+      "output": "static",
+      "favicon": "./assets/images/Logo_Lovelle.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#ffffff",
+          "dark": {
+            "backgroundColor": "#000000"
+          }
+        }
+      ],
+      "expo-font"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "1fc62ad5-84db-411e-a327-7c170dfe1329"
+      }
+    },
+    "owner": "iko15"
+  }
+}

@@ -1,0 +1,13 @@
+Error: Cannot find module 'D:\~PINDAHAN\~Project\Gaput\New folder\lovelle-app\tailwind.config'
+Require stack:
+- D:\~PINDAHAN\~Project\Gaput\New folder\lovelle-app\node_modules\tailwindcss\lib\lib\load-config.js
+    at Function._resolveFilename (node:internal/modules/cjs/loader:1401:15)
+    at Function.resolve (node:internal/modules/helpers:145:19)
+    at _resolve (D:\~PINDAHAN\~Project\Gaput\New folder\lovelle-app\node_modules\jiti\dist\jiti.js:1:246378)
+    at jiti (D:\~PINDAHAN\~Project\Gaput\New folder\lovelle-app\node_modules\jiti\dist\jiti.js:1:249092)
+    at D:\~PINDAHAN\~Project\Gaput\New folder\lovelle-app\node_modules\tailwindcss\lib\lib\load-config.js:53:30
+    at loadConfig (D:\~PINDAHAN\~Project\Gaput\New folder\lovelle-app\node_modules\tailwindcss\lib\lib\load-config.js:55:6)
+    at tailwindConfigV3 (D:\~PINDAHAN\~Project\Gaput\New folder\lovelle-app\node_modules\nativewind\dist\metro\tailwind\v3\index.js:72:53)
+    at tailwindConfig (D:\~PINDAHAN\~Project\Gaput\New folder\lovelle-app\node_modules\nativewind\dist\metro\tailwind\index.js:19:42)
+    at withNativeWind (D:\~PINDAHAN\~Project\Gaput\New folder\lovelle-app\node_modules\nativewind\dist\metro\index.js:18:57)
+    at Object.<anonymous> (D:\~PINDAHAN\~Project\Gaput\New folder\lovelle-app\metro.config.js:7:18)
