@@ -289,11 +289,12 @@ export default function ChatDetailScreen() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: "white" }}>
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-      >
-        <View style={{ height: insets.top }} />
+    <KeyboardAvoidingView
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+      style={{ flex: 1, backgroundColor: "white" }}
+      keyboardVerticalOffset={Platform.OS === "ios" ? 90 : 0}
+    >
+      <View style={{ height: insets.top }} />
         <View className="px-5 pt-5 pb-4 flex-row items-center justify-between">
           <TouchableOpacity
             onPress={handleBack}
@@ -346,6 +347,5 @@ export default function ChatDetailScreen() {
           {(!flowId || currentFlow.id !== "track-order") && <MessageInput />}
         </View>
       </KeyboardAvoidingView>
-    </View>
-  );
-}
+    );
+  }
