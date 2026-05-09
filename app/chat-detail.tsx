@@ -7,6 +7,7 @@ import {
   Keyboard,
   Platform,
   ScrollView,
+  StatusBar,
   Text,
   TextInput,
   TouchableOpacity,
@@ -84,13 +85,6 @@ export default function ChatDetailScreen() {
 
   const [visibleMessages, setVisibleMessages] = useState<ChatMessage[]>([]);
   const [isTyping, setIsTyping] = useState(false);
-
-  // Auto-scroll to bottom when messages or typing state changes
-  useEffect(() => {
-    setTimeout(() => {
-      scrollRef.current?.scrollToEnd({ animated: true });
-    }, 10);
-  }, [visibleMessages, isTyping]);
 
   useEffect(() => {
     const showSubscription = Keyboard.addListener("keyboardDidShow", () => {
@@ -290,9 +284,9 @@ export default function ChatDetailScreen() {
 
   return (
     <KeyboardAvoidingView
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
+      behavior="height"
       style={{ flex: 1, backgroundColor: "white" }}
-      keyboardVerticalOffset={Platform.OS === "ios" ? 90 : 0}
+      keyboardVerticalOffset={StatusBar.currentHeight}
     >
       <View style={{ height: insets.top }} />
         <View className="px-5 pt-5 pb-4 flex-row items-center justify-between">
@@ -346,6 +340,6 @@ export default function ChatDetailScreen() {
             ))}
           {(!flowId || currentFlow.id !== "track-order") && <MessageInput />}
         </View>
-      </KeyboardAvoidingView>
-    );
-  }
+    </KeyboardAvoidingView>
+  );
+}
