@@ -174,7 +174,7 @@ export default function VerifyOTPScreen() {
               className="bg-black px-10 py-3.5 rounded-full items-center active:bg-gray-800"
               onPress={() => {
                 setShowSuccessPopup(false);
-                router.push({ pathname: "/new-password", params: { from } });
+                router.replace({ pathname: "/new-password", params: { from } });
               }}
             >
               <Text className="text-white font-lexend-bold text-base">{t('continue')}</Text>

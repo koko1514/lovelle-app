@@ -88,7 +88,7 @@ export default function ProfileScreen() {
                 index !== menuItems.length - 1 ? "border-b border-gray-50" : ""
               }`}
             >
-              <Text className="font-lexend-bold text-sm text-black">
+              <Text className="font-lexend text-sm text-black">
                 {item.title}
               </Text>
               <Ionicons name="chevron-forward" size={20} color="black" />

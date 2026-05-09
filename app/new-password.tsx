@@ -140,7 +140,7 @@ export default function NewPasswordScreen() {
               onPress={() => {
                 setShowSuccessPopup(false);
                 if (from === "settings") {
-                  router.replace("/settings");
+                  router.back();
                 } else {
                   router.replace("/signin");
                 }
