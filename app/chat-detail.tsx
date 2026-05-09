@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { View, Text, TouchableOpacity, ScrollView, TextInput, Dimensions } from "react-native";
+import { View, Text, TouchableOpacity, ScrollView, TextInput, Dimensions, KeyboardAvoidingView, Platform } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons, Feather } from "@expo/vector-icons";
 import { useRouter, useLocalSearchParams } from "expo-router";
@@ -62,7 +62,13 @@ export default function ChatDetailScreen() {
   const router = useRouter();
   const { flowId } = useLocalSearchParams();
   const scrollRef = useRef<ScrollView>(null);
-  
+
+  const handleBack = () => {
+    // Dengan penggunaan .replace di alur navigasi, router.back() akan otomatis 
+    // kembali ke Menu Utama Chat tanpa mampir ke step perantara.
+    router.back();
+  };
+
   // Define currentFlow at top level so it's accessible in JSX
   const currentFlow = chatFlows[flowId as string] || chatFlows["track-order"];
   
@@ -245,10 +251,14 @@ export default function ChatDetailScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-white">
-      {/* Header */}
-      <View className="px-5 pt-5 pb-4 flex-row items-center justify-between">
+      <KeyboardAvoidingView 
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        style={{ flex: 1 }}
+      >
+        {/* Header */}
+        <View className="px-5 pt-5 pb-4 flex-row items-center justify-between">
         <TouchableOpacity 
-          onPress={() => router.back()}
+          onPress={handleBack}
           className="w-12 h-12 bg-white rounded-full items-center justify-center shadow-lg shadow-gray-300"
           activeOpacity={0.8}
         >
@@ -284,20 +294,21 @@ export default function ChatDetailScreen() {
         {isTyping && <TypingIndicator />}
       </ScrollView>
 
-      {/* Dynamic Action Buttons & Message Input Area */}
-      <View className="absolute bottom-10 left-0 right-0 px-5">
-        {flowId && currentFlow.actions.map((action) => (
-          <ActionInput 
-            key={action.id} 
-            placeholder={action.label} 
-            onPress={() => {
-              if (action.id === "a1") router.push("/track-order-form");
-              if (action.id === "a2") router.back();
-            }}
-          />
-        ))}
-        {(!flowId || currentFlow.id !== "track-order") && <MessageInput />}
-      </View>
+        {/* Dynamic Action Buttons & Message Input Area */}
+        <View className="px-5 pb-10">
+          {flowId && currentFlow.actions.map((action) => (
+            <ActionInput 
+              key={action.id} 
+              placeholder={action.label} 
+              onPress={() => {
+                if (action.id === "a1") router.replace("/track-order-form");
+                if (action.id === "a2") handleBack();
+              }}
+            />
+          ))}
+          {(!flowId || currentFlow.id !== "track-order") && <MessageInput />}
+        </View>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }

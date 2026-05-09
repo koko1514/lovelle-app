@@ -16,6 +16,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons, Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { useRouter, useLocalSearchParams } from "expo-router";
+import { useWishlist } from "../context/WishlistContext";
 import { useLanguage } from "../context/LanguageContext";
 import Animated, {
   FadeInDown,
@@ -162,7 +163,8 @@ export default function ProductDetailScreen() {
   const [selectedColor, setSelectedColor] = useState(0);
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
   const [qty, setQty] = useState(1);
-  const [isFavorite, setIsFavorite] = useState(false);
+  const { toggleFavorite, isFavorite: checkFavorite } = useWishlist();
+  const isFavorite = product ? checkFavorite(product.id) : false;
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
   const [isDetailsModalVisible, setIsDetailsModalVisible] = useState(false);
   const [isReviewsExpanded, setIsReviewsExpanded] = useState(false);
@@ -348,11 +350,11 @@ export default function ProductDetailScreen() {
                 {product.title}
               </Text>
             </View>
-            <TouchableOpacity onPress={() => setIsFavorite(!isFavorite)}>
+            <TouchableOpacity onPress={() => product && toggleFavorite(product.id)}>
               <Ionicons
                 name={isFavorite ? "heart" : "heart-outline"}
                 size={26}
-                color={isFavorite ? "#FF4B4B" : "black"}
+                color={"black"}
               />
             </TouchableOpacity>
           </Animated.View>
@@ -447,20 +449,24 @@ export default function ProductDetailScreen() {
                             selectedSize === "XL" ? 7 : 4;
               
               return (
-                <Animated.Text 
+                <Animated.Text
                   entering={FadeIn.duration(300)}
                   key={selectedSize}
                   className="mt-3 font-lexend text-[11px]"
                 >
-                  {stock === 0 ? (
-                    <Text className="text-red-500 font-lexend-bold">Out of stock</Text>
-                  ) : stock <= 2 ? (
-                    <Text className="text-orange-600 font-lexend text-gray-500">
-                      Low Stock : <Text className="font-lexend-bold text-orange-600">{stock} left</Text>
+                  {stock <= 2 ? (
+                    <Text className="text-gray-500">
+                      Current Stock :{" "}
+                      <Text className="font-lexend-bold text-orange-600">
+                        {stock} left
+                      </Text>
                     </Text>
                   ) : (
                     <Text className="text-gray-500">
-                      Current Stock : <Text className="font-lexend-bold text-black">{stock} left</Text>
+                      Current Stock :{" "}
+                      <Text className="font-lexend-bold text-black">
+                        {stock} left
+                      </Text>
                     </Text>
                   )}
                 </Animated.Text>

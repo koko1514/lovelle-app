@@ -12,33 +12,23 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useLanguage } from "../context/LanguageContext";
+import { useWishlist } from "../context/WishlistContext";
+import { products as allProducts } from "../data/products";
 
 const { width } = Dimensions.get("window");
 const cardWidth = (width - 40 - 15) / 2;
 
-const favoriteProducts = [
-  {
-    id: 1,
-    title: "Black Flower Velvet",
-    price: "$700",
-    image: require("../assets/images/black-flower-velvet.png"),
-    scale: 1.5,
-    isModel: true,
-  },
-  {
-    id: 2,
-    title: "Soft Peach Roselle",
-    price: "$550",
-    image: require("../assets/images/soft-peach-roselle.png"),
-    scale: 1.5,
-    isModel: true,
-  },
-];
-
 export default function FavoritesScreen() {
   const router = useRouter();
   const { t, setHideBottomNav } = useLanguage();
-  const [products, setProducts] = useState(favoriteProducts);
+  const { favorites, toggleFavorite } = useWishlist();
+  
+  // Gunakan useMemo agar tidak menghitung ulang filter jika favorites tidak berubah
+  const products = React.useMemo(() => 
+    allProducts.filter(p => favorites.includes(p.id)),
+    [favorites]
+  );
+  
   const [isEditing, setIsEditing] = useState(false);
   const [selectedItems, setSelectedItems] = useState<number[]>([]);
   const [showUnlikeModal, setShowUnlikeModal] = useState(false);
@@ -57,8 +47,9 @@ export default function FavoritesScreen() {
   };
 
   const handleUnlike = () => {
-    const remaining = products.filter(p => !selectedItems.includes(p.id));
-    setProducts(remaining);
+    selectedItems.forEach(id => {
+      toggleFavorite(id);
+    });
     setIsEditing(false);
     setSelectedItems([]);
     setShowUnlikeModal(false);
@@ -111,16 +102,25 @@ export default function FavoritesScreen() {
                 className="mb-8"
                 style={{ width: cardWidth }}
                 activeOpacity={0.8}
-                onPress={() => isEditing ? toggleSelection(item.id) : null}
+                onPress={() => {
+                  if (isEditing) {
+                    toggleSelection(item.id);
+                  } else {
+                    router.push({
+                      pathname: "/product-detail",
+                      params: { id: item.id }
+                    });
+                  }
+                }}
               >
-                <View className={`w-full h-56 bg-[#f8f9fa] rounded-[24px] mb-3 relative overflow-hidden items-center justify-center border border-gray-50 ${item.isModel ? 'p-0' : 'p-2'}`}>
+                <View className={`w-full h-56 bg-[#f8f9fa] rounded-[24px] mb-3 relative overflow-hidden items-center justify-center border border-gray-50 ${item.modelImage ? 'p-0' : 'p-2'}`}>
                   <Image
-                    source={item.image}
+                    source={item.modelImage || item.image}
                     className="w-full h-full"
-                    resizeMode={item.isModel ? "cover" : "contain"}
+                    resizeMode={item.modelImage ? "cover" : "contain"}
                     style={{ 
-                      transform: [{ scale: item.scale || 1.0 }],
-                      ...(item.isModel ? { transformOrigin: 'top' } : {})
+                      transform: [{ scale: item.modelImage ? (item.modelScale || 1.0) : (item.scale || 1.0) }],
+                      ...(item.modelImage ? { transformOrigin: 'top' } : {})
                     }}
                   />
                   

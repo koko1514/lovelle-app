@@ -7,6 +7,7 @@ export interface Product {
   scale?: number;
   modelScale?: number;
   category?: string;
+  sortOrder?: number;
   isHot?: boolean;
   isDiscount?: boolean;
   discount?: string;

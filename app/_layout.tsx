@@ -11,6 +11,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import BottomNav from "../components/BottomNav";
 
 import { LanguageProvider, useLanguage } from "../context/LanguageContext";
+import { WishlistProvider } from "../context/WishlistContext";
 
 // Agar Tailwind jalan di Web/Localhost
 NativeWindStyleSheet.setOutput({
@@ -38,9 +39,11 @@ export default function RootLayout() {
 
   return (
     <LanguageProvider>
-      <SafeAreaProvider>
-        <RootLayoutContent />
-      </SafeAreaProvider>
+      <WishlistProvider>
+        <SafeAreaProvider>
+          <RootLayoutContent />
+        </SafeAreaProvider>
+      </WishlistProvider>
     </LanguageProvider>
   );
 }
@@ -79,6 +82,12 @@ function RootLayoutContent() {
         />
         <Stack.Screen
           name="home"
+          options={{
+            animation: "fade",
+          }}
+        />
+        <Stack.Screen
+          name="all-dresses"
           options={{
             animation: "fade",
           }}

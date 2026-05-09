@@ -14,6 +14,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import Animated, { FadeOutRight } from "react-native-reanimated";
 import { useLanguage } from "../context/LanguageContext";
+import { useWishlist } from "../context/WishlistContext";
 
 const { width } = Dimensions.get("window");
 // Container has px-5 (20 units padding left/right), so width - 40
@@ -27,8 +28,22 @@ import { products } from "../data/products";
 export default function HomeScreen() {
   const router = useRouter();
   const { t, language } = useLanguage();
+  const { toggleFavorite, isFavorite } = useWishlist();
   const [activeFilter, setActiveFilter] = useState("All");
   const [activeBanner, setActiveBanner] = useState(0);
+
+  // Optimasi: Memoize list produk agar tidak dihitung ulang setiap render
+  const filteredProducts = React.useMemo(() => {
+    return products
+      .filter((item) => activeFilter === "All" || item.category === activeFilter)
+      .sort((a, b) => {
+        if (activeFilter === "All") {
+          return (a.sortOrder || 0) - (b.sortOrder || 0);
+        }
+        return 0;
+      });
+  }, [activeFilter, products]);
+
   const flatListRef = useRef<FlatList>(null);
 
   const filters = [
@@ -44,6 +59,7 @@ export default function HomeScreen() {
       image: require("../assets/images/carousell_1.png"),
       brandLogo: require("../assets/images/Rouge.png"),
       title: "NEW SPRING COLLECTION",
+      targetFilter: "New",
       layout: { alignItems: "flex-start", textAlign: "left" },
     },
     {
@@ -51,6 +67,7 @@ export default function HomeScreen() {
       image: require("../assets/images/carousell_2.png"),
       brandLogo: require("../assets/images/Clock_Strikes.png"),
       title: "COLLECTION",
+      targetFilter: "Popular",
       logoHeight: 80,
       layout: {
         alignItems: "center",
@@ -66,6 +83,7 @@ export default function HomeScreen() {
       image: require("../assets/images/carousell_3.png"),
       brandLogo: require("../assets/images/Soiree.png"),
       title: "COLLECTION",
+      targetFilter: "Sale",
       layout: {
         alignItems: "flex-end",
         textAlign: "right",
@@ -121,7 +139,8 @@ export default function HomeScreen() {
         </Animated.View>
 
         {/* Cart Button */}
-        <Animated.View exiting={FadeOutRight.delay(100).duration(400)}>
+        {/* @ts-ignore */}
+        <Animated.View sharedTransitionTag="cartButton">
           <TouchableOpacity
             onPress={() => router.push("/cart")}
             className="w-12 h-12 bg-black rounded-full items-center justify-center shadow-lg shadow-gray-300"
@@ -209,6 +228,7 @@ export default function HomeScreen() {
                         <TouchableOpacity
                           className="bg-white px-5 py-3 rounded-full self-start shadow-sm"
                           activeOpacity={0.9}
+                          onPress={() => router.push({ pathname: "/all-dresses", params: { filter: item.targetFilter } })}
                         >
                           <Text className="text-black font-lexend-bold text-xs">
                             {t('shop_now')}
@@ -288,18 +308,7 @@ export default function HomeScreen() {
 
         {/* Product Grid */}
         <View className="px-5 flex-row flex-wrap justify-between">
-          {products
-            .filter(
-              (item) =>
-                activeFilter === "All" || item.category === activeFilter,
-            )
-            .sort((a, b) => {
-              if (activeFilter === "All") {
-                return (a.sortOrder || 0) - (b.sortOrder || 0);
-              }
-              return 0; // Maintain original order for other filters
-            })
-            .map((item) => (
+          {filteredProducts.map((item) => (
               <TouchableOpacity
                 key={item.id}
                 className="mb-8"
@@ -330,8 +339,16 @@ export default function HomeScreen() {
                     </View>
                   )}
                   {/* Heart Icon */}
-                  <TouchableOpacity className="absolute top-4 right-4 bg-white/80 w-8 h-8 rounded-full items-center justify-center">
-                    <Ionicons name="heart-outline" size={18} color="black" />
+                  <TouchableOpacity
+                    onPress={() => toggleFavorite(item.id)}
+                    activeOpacity={0.7}
+                    className="absolute top-4 right-4 bg-white/80 w-8 h-8 rounded-full items-center justify-center"
+                  >
+                    <Ionicons
+                      name={isFavorite(item.id) ? "heart" : "heart-outline"}
+                      size={18}
+                      color="black"
+                    />
                   </TouchableOpacity>
                 </View>
                 <Text

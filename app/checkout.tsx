@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
+import { useRouter, useLocalSearchParams } from "expo-router";
 import React, { useState, useEffect, useRef } from "react";
 import {
   Image,
@@ -56,7 +56,20 @@ const initialOrderItems = [
 
 export default function CheckoutScreen() {
   const router = useRouter();
+  const params = useLocalSearchParams();
   const { t } = useLanguage();
+  const [selectedAddress, setSelectedAddress] = useState<any>(null);
+
+  useEffect(() => {
+    if (params.address) {
+      try {
+        setSelectedAddress(JSON.parse(params.address as string));
+      } catch (e) {
+        console.error("Failed to parse address", e);
+      }
+    }
+  }, [params.address]);
+
   const scrollViewRef = useRef<ScrollView>(null);
   const [discountCode, setDiscountCode] = useState("");
   const [currentStep, setCurrentStep] = useState<"Details" | "Payment" | "Complete">(
@@ -349,61 +362,77 @@ export default function CheckoutScreen() {
                 {t('address')}
               </Text>
 
-              <TouchableOpacity
-                onPress={() => router.push("/address")}
-                activeOpacity={0.9}
-                className="bg-white border border-gray-100 rounded-[24px] p-6 mb-6 shadow-sm shadow-black"
-              >
-                <View className="flex-row justify-between items-center mb-4">
-                  <Text className="font-lexend-bold text-sm text-black">
-                    {t('home_label')}
-                  </Text>
-                  <Text className="font-lexend text-xs text-gray-300">
-                    {t('edit')}
-                  </Text>
-                </View>
+              {selectedAddress ? (
+                <TouchableOpacity
+                  onPress={() => router.push({ pathname: "/address", params: { from: "checkout" } })}
+                  activeOpacity={0.9}
+                  className="bg-white border border-gray-100 rounded-[24px] p-6 mb-6 shadow-sm shadow-black"
+                >
+                  <View className="flex-row justify-between items-center mb-4">
+                    <Text className="font-lexend-bold text-sm text-black">
+                      {selectedAddress.label || t('home_label')}
+                    </Text>
+                    <Text className="font-lexend text-xs text-gray-300">
+                      {t('edit')}
+                    </Text>
+                  </View>
 
-                <Text className="font-lexend-bold text-sm text-black mb-2">
-                  Gabriela Jocelyn
-                  {"\n"}
-                  <Text className="font-lexend text-xs text-gray-500">
-                    (+62) 8123456789
+                  <Text className="font-lexend-bold text-sm text-black mb-2">
+                    {selectedAddress.name || "Gabriela Jocelyn"}
+                    {"\n"}
+                    <Text className="font-lexend text-xs text-gray-500">
+                      {selectedAddress.phone || "(+62) 8123456789"}
+                    </Text>
                   </Text>
-                </Text>
 
-                <Text className="font-lexend text-sm text-black leading-5">
-                  Jalan Lavender Blok A1 No. 12
-                </Text>
-                <Text className="font-lexend text-sm text-black leading-5">
-                  Aurora Residence, Bandung 40123 Jawa Barat
-                </Text>
-                <Text className="font-lexend text-sm text-black mt-4">
-                  Indonesia
-                </Text>
-              </TouchableOpacity>
-
-              {/* Decorative vertical line */}
-              <View className="items-center -mt-6">
-                <View className="w-[1px] h-6 bg-gray-100" />
-              </View>
-
-              {/* Estimated Arrival Row */}
-              <View className="flex-row items-center mb-8">
-                <View className="flex-1 bg-white border border-gray-100 rounded-full h-12 justify-center pl-5 shadow-sm shadow-black">
-                  <Text className="font-lexend text-xs text-gray-400">
-                    {t('estimated_arrival')}
+                  <Text className="font-lexend text-sm text-black leading-5">
+                    {selectedAddress.street || "Jalan Lavender Blok A1 No. 12"}
                   </Text>
-                </View>
-                <View className="bg-black rounded-full h-12 items-center justify-center px-6 ml-3 shadow-sm shadow-black">
-                  <Text className="font-lexend-bold text-xs text-white">
-                    2-3 {t('days')}
+                  <Text className="font-lexend text-sm text-black leading-5">
+                    {selectedAddress.city || "Aurora Residence, Bandung 40123 Jawa Barat"}
                   </Text>
-                </View>
-              </View>
+                  <Text className="font-lexend text-sm text-black mt-4">
+                    {selectedAddress.country || "Indonesia"}
+                  </Text>
+                </TouchableOpacity>
+              ) : (
+                <TouchableOpacity
+                  onPress={() => router.replace({ pathname: "/address", params: { from: "checkout" } })}
+                  activeOpacity={0.8}
+                  className="bg-white border border-gray-100 rounded-full h-14 justify-center px-6 mb-6 shadow-sm shadow-black"
+                >
+                  <Text className="font-lexend text-gray-400 text-sm">
+                    Please enter your address here..
+                  </Text>
+                </TouchableOpacity>
+              )}
+
+              {selectedAddress && (
+                <>
+                  {/* Decorative vertical line */}
+                  <View className="items-center -mt-6">
+                    <View className="w-[1px] h-6 bg-gray-100" />
+                  </View>
+
+                  {/* Estimated Arrival Row */}
+                  <View className="flex-row items-center mb-8">
+                    <View className="flex-1 bg-white border border-gray-100 rounded-full h-12 justify-center pl-5 shadow-sm shadow-black">
+                      <Text className="font-lexend text-xs text-gray-400">
+                        {t('estimated_arrival')}
+                      </Text>
+                    </View>
+                    <View className="bg-black rounded-full h-12 items-center justify-center px-6 ml-3 shadow-sm shadow-black">
+                      <Text className="font-lexend-bold text-xs text-white">
+                        2-3 {t('days')}
+                      </Text>
+                    </View>
+                  </View>
+                </>
+              )}
             </View>
 
             {/* Order Items */}
-            <View className="mt-8 space-y-6">
+            <View className="mt-5 space-y-6">
               {initialOrderItems.map((item, index) => (
                 <Animated.View
                   key={item.id}

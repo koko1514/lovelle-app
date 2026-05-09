@@ -32,6 +32,7 @@ const translations: Translations = {
   edit: { English: "Edit", "Bahasa Indonesia": "Edit" },
   continue: { English: "Continue", "Bahasa Indonesia": "Lanjutkan" },
   submit: { English: "Submit", "Bahasa Indonesia": "Kirim" },
+  save: { English: "Save", "Bahasa Indonesia": "Simpan" },
   shop_now: { English: "Shop Now", "Bahasa Indonesia": "Beli Sekarang" },
   see_more: { English: "See More", "Bahasa Indonesia": "Lihat Semua" },
   sign_in: { English: "Sign In", "Bahasa Indonesia": "Masuk" },
@@ -109,6 +110,10 @@ const translations: Translations = {
     English: "Your account has been\nverified",
     "Bahasa Indonesia": "Akun Anda telah\ndiverifikasi",
   },
+  password_updated: {
+    English: "Your password has been\nsuccessfully updated",
+    "Bahasa Indonesia": "Kata sandi Anda telah\nberhasil diperbarui",
+  },
   new_password: {
     English: "New Password",
     "Bahasa Indonesia": "Kata Sandi Baru",
@@ -160,6 +165,11 @@ const translations: Translations = {
   notifications: { English: "Notifications", "Bahasa Indonesia": "Notifikasi" },
   support: { English: "Support", "Bahasa Indonesia": "Bantuan" },
   logout: { English: "Logout", "Bahasa Indonesia": "Keluar" },
+  logout_confirmation: {
+    English: "Are you sure want to logout your account?",
+    "Bahasa Indonesia": "Apakah Anda yakin ingin keluar dari akun Anda?",
+  },
+  cancel: { English: "Cancel", "Bahasa Indonesia": "Batal" },
 
   // Cart
   your_cart: { English: "Your Cart", "Bahasa Indonesia": "Keranjang Anda" },
@@ -238,6 +248,7 @@ const translations: Translations = {
   },
   filters_label: { English: "FILTERS", "Bahasa Indonesia": "FILTER" },
   sort_by: { English: "SORT BY", "Bahasa Indonesia": "URUTKAN" },
+  default_sort: { English: "Default", "Bahasa Indonesia": "Default" },
   model_view: { English: "MODEL", "Bahasa Indonesia": "MODEL" },
   product_view: { English: "PRODUCT", "Bahasa Indonesia": "PRODUK" },
   price_label: { English: "Price", "Bahasa Indonesia": "Harga" },

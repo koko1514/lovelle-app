@@ -11,7 +11,7 @@ import {
   ActivityIndicator,
   Modal,
 } from "react-native";
-import { useRouter } from "expo-router";
+import { useRouter, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -19,6 +19,7 @@ import { useLanguage } from "../context/LanguageContext";
 
 export default function VerifyOTPScreen() {
   const router = useRouter();
+  const { from } = useLocalSearchParams();
   const { t } = useLanguage();
   const [otp, setOtp] = useState(["", "", "", ""]);
   const inputRefs = useRef<TextInput[]>([]);
@@ -173,7 +174,7 @@ export default function VerifyOTPScreen() {
               className="bg-black px-10 py-3.5 rounded-full items-center active:bg-gray-800"
               onPress={() => {
                 setShowSuccessPopup(false);
-                router.push("/new-password");
+                router.push({ pathname: "/new-password", params: { from } });
               }}
             >
               <Text className="text-white font-lexend-bold text-base">{t('continue')}</Text>

@@ -8,16 +8,29 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from "react-native";
-import { useRouter } from "expo-router";
+import { useRouter, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { BlurView } from "expo-blur";
+import { Modal, ActivityIndicator } from "react-native";
 import { useLanguage } from "../context/LanguageContext";
 
 export default function NewPasswordScreen() {
   const router = useRouter();
+  const { from } = useLocalSearchParams();
   const { t } = useLanguage();
   const [showPassword, setShowPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [showSuccessPopup, setShowSuccessPopup] = useState(false);
+
+  const handleComplete = () => {
+    if (from === "settings") {
+      setShowSuccessPopup(true);
+    } else {
+      router.replace("/signin");
+    }
+  };
 
   return (
     <SafeAreaView className="flex-1 bg-white">
@@ -88,9 +101,10 @@ export default function NewPasswordScreen() {
 
           {/* Submit Button */}
           <TouchableOpacity
-            onPress={() => router.replace("/signin")}
+            onPress={handleComplete}
             className="bg-black py-4 rounded-full items-center mb-5 shadow-lg active:bg-gray-800"
             activeOpacity={0.9}
+            disabled={isLoading}
           >
             <Text className="text-white font-lexend-bold text-lg">
               {t('continue')}
@@ -98,6 +112,45 @@ export default function NewPasswordScreen() {
           </TouchableOpacity>
         </ScrollView>
       </KeyboardAvoidingView>
+
+      {/* Blur Loading Overlay */}
+      <Modal transparent visible={isLoading} animationType="none">
+        <BlurView intensity={40} tint="light" className="flex-1 justify-center items-center" experimentalBlurMethod="dimezisBlurView">
+          <ActivityIndicator size="large" color="#000000" />
+        </BlurView>
+      </Modal>
+
+      {/* Success Modal */}
+      <Modal
+        animationType="fade"
+        transparent={true}
+        visible={showSuccessPopup}
+        onRequestClose={() => setShowSuccessPopup(false)}
+      >
+        <View className="flex-1 justify-center items-center bg-black/40 px-6">
+          <View className="bg-white w-full max-w-sm rounded-[32px] py-10 px-8 items-center shadow-lg">
+            <View className="w-20 h-20 rounded-full border-[5px] border-black items-center justify-center mb-6">
+              <Ionicons name="checkmark-sharp" size={45} color="black" />
+            </View>
+            <Text className="text-center font-lexend text-gray-500 text-lg mb-8 leading-snug">
+              {t('password_updated')}
+            </Text>
+            <TouchableOpacity
+              className="bg-black px-10 py-3.5 rounded-full items-center active:bg-gray-800"
+              onPress={() => {
+                setShowSuccessPopup(false);
+                if (from === "settings") {
+                  router.replace("/settings");
+                } else {
+                  router.replace("/signin");
+                }
+              }}
+            >
+              <Text className="text-white font-lexend-bold text-base">{t('continue')}</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }

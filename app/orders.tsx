@@ -46,7 +46,7 @@ const orders = [
         variant: "M / Beige",
         price: 650,
         quantity: 1,
-        image: require("../assets/images/beige_feathered_lace.png"),
+        image: require("../assets/images/beiged-feather-lace.png"),
         scale: 1.5,
       },
     ],

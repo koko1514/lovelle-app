@@ -42,7 +42,7 @@ export default function AllDressesScreen() {
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
   const [isSortOpen, setIsSortOpen] = useState(false);
-  const [sortBy, setSortBy] = useState("Best Selling");
+  const [sortBy, setSortBy] = useState("Default");
   const [appliedFilters, setAppliedFilters] = useState({
     colors: [] as string[],
     productTypes: [] as string[],
@@ -135,6 +135,7 @@ export default function AllDressesScreen() {
   });
 
   const sortedProducts = [...filteredProducts].sort((a, b) => {
+    if (sortBy === "Default") return 0;
     if (sortBy === "Sort by Price : Low to High") {
       return (
         parseInt(a.price.replace(/[^0-9]/g, "")) -
@@ -189,13 +190,16 @@ export default function AllDressesScreen() {
           </TouchableOpacity>
         </Animated.View>
 
-        <TouchableOpacity
-          onPress={() => router.push("/cart")}
-          className="w-12 h-12 bg-black rounded-full items-center justify-center shadow-lg shadow-gray-300"
-          activeOpacity={0.8}
-        >
-          <Ionicons name="cart-outline" size={24} color="white" />
-        </TouchableOpacity>
+        {/* @ts-ignore */}
+        <Animated.View sharedTransitionTag="cartButton">
+          <TouchableOpacity
+            onPress={() => router.push("/cart")}
+            className="w-12 h-12 bg-black rounded-full items-center justify-center shadow-lg shadow-gray-300"
+            activeOpacity={0.8}
+          >
+            <Ionicons name="cart-outline" size={24} color="white" />
+          </TouchableOpacity>
+        </Animated.View>
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} className="flex-1">
@@ -271,7 +275,7 @@ export default function AllDressesScreen() {
                     <TouchableOpacity
                       key={option.key}
                       onPress={() => {
-                        setSortBy(option.key);
+                        setSortBy(sortBy === option.key ? "Default" : option.key);
                         setIsSortOpen(false);
                       }}
                       className={`px-5 py-4 ${index !== 4 ? "border-b border-gray-100" : ""}`}

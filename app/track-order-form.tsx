@@ -50,7 +50,7 @@ export default function TrackOrderFormScreen() {
         <TouchableOpacity 
           className="bg-black py-5 rounded-full shadow-lg shadow-black/20"
           activeOpacity={0.9}
-          onPress={() => router.push("/chat-detail?flowId=track-result")}
+          onPress={() => router.replace("/chat-detail?flowId=track-result")}
         >
           <Text className="text-white font-lexend-bold text-base text-center tracking-widest">
             Track My Order

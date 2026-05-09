@@ -70,7 +70,7 @@ export default function ForgotPasswordScreen() {
 
           {/* Submit Button */}
           <TouchableOpacity
-            onPress={() => router.push("/verify-otp")}
+            onPress={() => router.push({ pathname: "/verify-otp", params: { from } })}
             className="bg-black py-4 rounded-full items-center mb-5 shadow-sm shadow-black border border-gray-100 active:bg-gray-800"
             activeOpacity={0.9}
           >

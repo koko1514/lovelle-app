@@ -51,7 +51,13 @@ export default function AddressScreen() {
       {/* Header */}
       <View className="flex-row items-center px-4 pt-5 pb-4">
         <TouchableOpacity
-          onPress={() => router.back()}
+          onPress={() => {
+            if (from === "checkout") {
+              router.replace("/checkout");
+            } else {
+              router.back();
+            }
+          }}
           className="w-10 h-10 items-center justify-center rounded-full bg-white shadow-md shadow-black border border-gray-100"
         >
           <Ionicons name="chevron-back" size={24} color="black" />
@@ -80,6 +86,14 @@ export default function AddressScreen() {
               key={addr.id}
               activeOpacity={0.9}
               className="bg-white border border-gray-100 rounded-[24px] p-6 mb-6 shadow-sm shadow-black flex-row items-center"
+              onPress={() => {
+                if (from === "checkout") {
+                  router.replace({
+                    pathname: "/checkout",
+                    params: { address: JSON.stringify(addr) }
+                  });
+                }
+              }}
             >
               <View className="flex-1">
                 <View className="flex-row justify-between items-center mb-4">
