@@ -32,33 +32,17 @@ import Animated, {
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLanguage } from "../context/LanguageContext";
-
-const initialOrderItems = [
-  {
-    id: 1,
-    title: "Black Flower Velvet",
-    price: "$700",
-    variant: "M / Black",
-    image: require("../assets/images/black-flower-velvet.png"),
-    quantity: 1,
-    scale: 1.5,
-  },
-  {
-    id: 2,
-    title: "Soft Peach Roselle",
-    price: "$550",
-    variant: "M / Pink",
-    image: require("../assets/images/soft-peach-roselle.png"),
-    quantity: 1,
-    scale: 1.5,
-  },
-];
+import { useCart } from "../context/CartContext";
 
 export default function CheckoutScreen() {
   const router = useRouter();
   const params = useLocalSearchParams();
   const { t } = useLanguage();
+  const { cartItems, clearCart, total: itemsTotal } = useCart();
   const [selectedAddress, setSelectedAddress] = useState<any>(null);
+
+  // Use all cart items for the order summary
+  const orderItems = cartItems;
 
   useEffect(() => {
     if (params.address) {
@@ -93,6 +77,7 @@ export default function CheckoutScreen() {
     setTimeout(() => {
       setIsLoading(false);
       setShowSuccessModal(true);
+      clearCart(); // Clear the cart after successful payment simulation
     }, 2000);
   };
 
@@ -149,7 +134,6 @@ export default function CheckoutScreen() {
   }, [currentStep]);
 
   const shippingFee = 5;
-  const itemsTotal = 1250;
   const grandTotal = itemsTotal + shippingFee;
 
   const steps = [
@@ -246,7 +230,9 @@ export default function CheckoutScreen() {
         </TouchableOpacity>
 
         <View className="flex-1 items-center mr-10">
-          <Text className="font-lexend-bold text-xl text-black">{t('checkout')}</Text>
+          <Text className="font-lexend-bold text-xl text-black">
+            {t("checkout")}
+          </Text>
         </View>
       </View>
 
@@ -359,21 +345,26 @@ export default function CheckoutScreen() {
             {/* Address Section */}
             <View>
               <Text className="font-lexend-bold text-xl text-black mb-4">
-                {t('address')}
+                {t("address")}
               </Text>
 
               {selectedAddress ? (
                 <TouchableOpacity
-                  onPress={() => router.push({ pathname: "/address", params: { from: "checkout" } })}
+                  onPress={() =>
+                    router.push({
+                      pathname: "/address",
+                      params: { from: "checkout" },
+                    })
+                  }
                   activeOpacity={0.9}
                   className="bg-white border border-gray-100 rounded-[24px] p-6 mb-6 shadow-sm shadow-black"
                 >
                   <View className="flex-row justify-between items-center mb-4">
                     <Text className="font-lexend-bold text-sm text-black">
-                      {selectedAddress.label || t('home_label')}
+                      {selectedAddress.label || t("home_label")}
                     </Text>
                     <Text className="font-lexend text-xs text-gray-300">
-                      {t('edit')}
+                      {t("edit")}
                     </Text>
                   </View>
 
@@ -389,7 +380,8 @@ export default function CheckoutScreen() {
                     {selectedAddress.street || "Jalan Lavender Blok A1 No. 12"}
                   </Text>
                   <Text className="font-lexend text-sm text-black leading-5">
-                    {selectedAddress.city || "Aurora Residence, Bandung 40123 Jawa Barat"}
+                    {selectedAddress.city ||
+                      "Aurora Residence, Bandung 40123 Jawa Barat"}
                   </Text>
                   <Text className="font-lexend text-sm text-black mt-4">
                     {selectedAddress.country || "Indonesia"}
@@ -397,7 +389,12 @@ export default function CheckoutScreen() {
                 </TouchableOpacity>
               ) : (
                 <TouchableOpacity
-                  onPress={() => router.replace({ pathname: "/address", params: { from: "checkout" } })}
+                  onPress={() =>
+                    router.replace({
+                      pathname: "/address",
+                      params: { from: "checkout" },
+                    })
+                  }
                   activeOpacity={0.8}
                   className="bg-white border border-gray-100 rounded-full h-14 justify-center px-6 mb-6 shadow-sm shadow-black"
                 >
@@ -415,17 +412,13 @@ export default function CheckoutScreen() {
                   </View>
 
                   {/* Estimated Arrival Row */}
-                  <View className="flex-row items-center mb-8">
-                    <View className="flex-1 bg-white border border-gray-100 rounded-full h-12 justify-center pl-5 shadow-sm shadow-black">
-                      <Text className="font-lexend text-xs text-gray-400">
-                        {t('estimated_arrival')}
-                      </Text>
-                    </View>
-                    <View className="bg-black rounded-full h-12 items-center justify-center px-6 ml-3 shadow-sm shadow-black">
-                      <Text className="font-lexend-bold text-xs text-white">
-                        2-3 {t('days')}
-                      </Text>
-                    </View>
+                  <View className="bg-black rounded-full h-12 flex-row items-center justify-between px-6 mb-8 shadow-sm shadow-black">
+                    <Text className="font-lexend text-xs text-white">
+                      {t("estimated_arrival")}
+                    </Text>
+                    <Text className="font-lexend-bold text-xs text-white">
+                      2-3 {t("days")}
+                    </Text>
                   </View>
                 </>
               )}
@@ -433,7 +426,7 @@ export default function CheckoutScreen() {
 
             {/* Order Items */}
             <View className="mt-5 space-y-6">
-              {initialOrderItems.map((item, index) => (
+              {orderItems.map((item, index) => (
                 <Animated.View
                   key={item.id}
                   entering={FadeInDown.delay(index * 100).duration(400)}
@@ -442,7 +435,7 @@ export default function CheckoutScreen() {
                   <View className="w-20 h-20 bg-gray-100 rounded-2xl overflow-hidden mr-4 shadow-sm shadow-black/10">
                     {(() => {
                       const currentScale =
-                        initialOrderItems.find((i) => i.id === item.id)
+                        orderItems.find((i) => i.id === item.id)
                           ?.scale || 1;
                       return (
                         <Image
@@ -481,7 +474,7 @@ export default function CheckoutScreen() {
             <View className="flex-row mt-10 mb-8 gap-x-3">
               <View className="flex-1 bg-white border border-gray-100 rounded-full shadow-sm shadow-black pl-5 h-12 justify-center">
                 <TextInput
-                  placeholder={t('discount_placeholder')}
+                  placeholder={t("discount_placeholder")}
                   value={discountCode}
                   onChangeText={setDiscountCode}
                   placeholderTextColor="#D1D5DB"
@@ -490,7 +483,7 @@ export default function CheckoutScreen() {
               </View>
               <TouchableOpacity className="bg-black px-8 h-12 rounded-full items-center justify-center">
                 <Text className="text-white font-lexend-bold text-xs">
-                  {t('apply')}
+                  {t("apply")}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -506,7 +499,7 @@ export default function CheckoutScreen() {
             className="px-5 pt-4"
           >
             <Text className="font-lexend-bold text-xl text-black mb-6">
-              {t('payment_method')}
+              {t("payment_method")}
             </Text>
 
             {/* PayPal Option */}
@@ -564,7 +557,7 @@ export default function CheckoutScreen() {
                     )}
                   </View>
                   <Text className="font-lexend text-xs text-black">
-                    {t('payment')} Card
+                    {t("payment")} Card
                   </Text>
                 </View>
                 <View className="flex-row gap-x-2 items-center">
@@ -681,13 +674,13 @@ export default function CheckoutScreen() {
           }}
         >
           <Text className="font-lexend-bold text-xl text-black mb-3">
-            {t('shopping_bill')}
+            {t("shopping_bill")}
           </Text>
 
           <View className="space-y-2">
             <View className="flex-row justify-between">
               <Text className="font-lexend text-xs text-gray-400">
-                {t('shipping_fee')}
+                {t("shipping_fee")}
               </Text>
               <Text className="font-lexend-bold text-xs text-black">
                 ${shippingFee}
@@ -695,7 +688,7 @@ export default function CheckoutScreen() {
             </View>
             <View className="flex-row justify-between">
               <Text className="font-lexend text-xs text-gray-400">
-                {t('price_total')} 2 Items
+                {t("price_total")} {orderItems.length} {orderItems.length > 1 ? 'Items' : 'Item'}
               </Text>
               <Text className="font-lexend-bold text-xs text-black">
                 ${itemsTotal.toLocaleString()}
@@ -705,7 +698,7 @@ export default function CheckoutScreen() {
 
           <View className="flex-row justify-between items-center mt-5 mb-5">
             <Text className="font-lexend-bold text-xl text-black uppercase tracking-widest">
-              {t('total')}
+              {t("total")}
             </Text>
             <Text className="font-lexend-bold text-xl text-black">
               ${grandTotal.toLocaleString()}
@@ -745,7 +738,7 @@ export default function CheckoutScreen() {
           <View className="bg-white/80 p-8 rounded-3xl items-center justify-center shadow-xl">
             <ActivityIndicator size="large" color="#000" />
             <Text className="font-lexend-bold mt-4 text-black">
-              {t('processing_order')}
+              {t("processing_order")}
             </Text>
           </View>
         </BlurView>
@@ -769,7 +762,7 @@ export default function CheckoutScreen() {
             </View>
 
             <Text className="font-lexend text-gray-500 text-lg text-center leading-8 mb-10 px-4">
-              {t('order_confirmed')}
+              {t("order_confirmed")}
             </Text>
 
             <TouchableOpacity
@@ -781,7 +774,7 @@ export default function CheckoutScreen() {
               className="bg-black w-full py-4 rounded-full items-center justify-center shadow-lg"
             >
               <Text className="text-white font-lexend-bold text-lg">
-                {t('continue')}
+                {t("continue")}
               </Text>
             </TouchableOpacity>
           </Animated.View>

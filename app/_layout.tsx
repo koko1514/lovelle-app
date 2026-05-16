@@ -12,6 +12,7 @@ import BottomNav from "../components/BottomNav";
 
 import { LanguageProvider, useLanguage } from "../context/LanguageContext";
 import { WishlistProvider } from "../context/WishlistContext";
+import { CartProvider } from "../context/CartContext";
 
 // Agar Tailwind jalan di Web/Localhost
 NativeWindStyleSheet.setOutput({
@@ -40,9 +41,11 @@ export default function RootLayout() {
   return (
     <LanguageProvider>
       <WishlistProvider>
-        <SafeAreaProvider>
-          <RootLayoutContent />
-        </SafeAreaProvider>
+        <CartProvider>
+          <SafeAreaProvider>
+            <RootLayoutContent />
+          </SafeAreaProvider>
+        </CartProvider>
       </WishlistProvider>
     </LanguageProvider>
   );
