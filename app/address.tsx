@@ -43,7 +43,7 @@ const initialAddresses = [
 export default function AddressScreen() {
   const router = useRouter();
   const { t } = useLanguage();
-  const { from } = useLocalSearchParams();
+  const { from, address } = useLocalSearchParams();
   const [addresses] = useState<Address[]>(initialAddresses);
 
   return (
@@ -53,7 +53,10 @@ export default function AddressScreen() {
         <TouchableOpacity
           onPress={() => {
             if (from === "checkout") {
-              router.replace("/checkout");
+              router.replace({
+                pathname: "/checkout",
+                params: address ? { address: address as string } : {},
+              });
             } else {
               router.back();
             }

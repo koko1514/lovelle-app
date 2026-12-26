@@ -10,7 +10,7 @@ import { useCart } from "../context/CartContext";
 export default function CartScreen() {
   const router = useRouter();
   const { t } = useLanguage();
-  const { cartItems, updateQuantity, toggleSelect, removeItem, total } = useCart();
+  const { cartItems, updateQuantity, toggleSelect, removeItem, selectedItems, total } = useCart();
 
   return (
     <SafeAreaView className="flex-1 bg-white">
@@ -161,7 +161,8 @@ export default function CartScreen() {
             <TouchableOpacity
               activeOpacity={0.9}
               onPress={() => router.push("/checkout")}
-              className="bg-black w-full py-4 rounded-full items-center justify-center shadow-lg shadow-gray-400 mb-2"
+              disabled={selectedItems.length === 0}
+              className={`${selectedItems.length === 0 ? "bg-gray-300" : "bg-black"} w-full py-4 rounded-full items-center justify-center shadow-lg shadow-gray-400 mb-2`}
             >
               <Text className="text-white font-lexend-bold text-lg">{t('next')}</Text>
             </TouchableOpacity>

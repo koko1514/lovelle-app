@@ -10,55 +10,24 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLanguage } from "../context/LanguageContext";
-
-const orders = [
-  {
-    id: "ORD-12345",
-    items: [
-      {
-        id: 1,
-        title: "Black Flower Velvet",
-        variant: "M / Black",
-        price: 700,
-        quantity: 1,
-        image: require("../assets/images/black-flower-velvet.png"),
-        scale: 1.5,
-      },
-      {
-        id: 2,
-        title: "Soft Peach Roselle",
-        variant: "M / Pink",
-        price: 550,
-        quantity: 1,
-        image: require("../assets/images/soft-peach-roselle.png"),
-        scale: 1.5,
-      },
-    ],
-    total: 1255,
-    status: "Ongoing",
-  },
-  {
-    id: "ORD-98765",
-    items: [
-      {
-        id: 3,
-        title: "Beige Feathered Lace",
-        variant: "M / Beige",
-        price: 650,
-        quantity: 1,
-        image: require("../assets/images/beiged-feather-lace.png"),
-        scale: 1.5,
-      },
-    ],
-    total: 655,
-    status: "History",
-  },
-];
+import { useCart } from "../context/CartContext";
+import { Order, useOrders } from "../context/OrderContext";
 
 export default function OrdersScreen() {
   const router = useRouter();
   const { t } = useLanguage();
+  const { orders } = useOrders();
+  const { addItem } = useCart();
   const [activeTab, setActiveTab] = useState<"Ongoing" | "History">("Ongoing");
+
+  const handleOrderAction = (order: Order) => {
+    if (order.status === "Ongoing") {
+      router.push("/track-order-form");
+      return;
+    }
+    order.items.forEach(({ id, selected, ...item }) => addItem(item));
+    router.push("/cart");
+  };
 
   return (
     <SafeAreaView className="flex-1 bg-white">
@@ -170,7 +139,7 @@ export default function OrdersScreen() {
                     </Text>
                     <View className="flex-row justify-between items-center mt-3">
                       <Text className="font-lexend-bold text-sm text-black">
-                        ${item.price}
+                        {item.price}
                       </Text>
                       <Text className="font-lexend text-xs text-gray-400">
                         x{item.quantity}
@@ -184,6 +153,7 @@ export default function OrdersScreen() {
               <View className="flex-row justify-between items-center pt-2">
                 <TouchableOpacity
                   activeOpacity={0.8}
+                  onPress={() => handleOrderAction(order)}
                   className="bg-white border border-gray-100 py-2.5 px-6 rounded-full shadow-sm shadow-black"
                 >
                   <Text className="font-lexend-bold text-xs text-black">

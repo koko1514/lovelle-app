@@ -17,6 +17,7 @@ import { Ionicons, Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useWishlist } from "../context/WishlistContext";
+import { useCart } from "../context/CartContext";
 import { useLanguage } from "../context/LanguageContext";
 import Animated, {
   FadeInDown,
@@ -179,7 +180,9 @@ export default function ProductDetailScreen() {
   });
   const [isLoading, setIsLoading] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
-  const [hasItemsInCart, setHasItemsInCart] = useState(false);
+  const [showSizeError, setShowSizeError] = useState(false);
+  const { cartItems, addItem } = useCart();
+  const hasItemsInCart = cartItems.length > 0;
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const cartScale = useSharedValue(1);
   const scrollX = useSharedValue(0);
@@ -201,11 +204,26 @@ export default function ProductDetailScreen() {
   };
 
   const handleAddToCart = () => {
+    if (!product) return;
+    if (product.sizes?.length && !selectedSize) {
+      setShowSizeError(true);
+      return;
+    }
     setIsLoading(true);
     setTimeout(() => {
       setIsLoading(false);
       setShowSuccessModal(true);
-      setHasItemsInCart(true);
+      addItem({
+        productId: product.id,
+        title: product.title,
+        price: product.price,
+        variant: [selectedSize, product.colors?.[selectedColor]?.name]
+          .filter(Boolean)
+          .join(" / "),
+        image: product.modelImage || product.image,
+        scale: (product.modelImage ? product.modelScale : product.scale) || 1,
+        quantity: qty,
+      });
     }, 1500);
   };
 
@@ -725,6 +743,12 @@ export default function ProductDetailScreen() {
             {product.price}
           </Text>
         </View>
+
+        {showSizeError && !selectedSize && (
+          <Text className="font-lexend text-xs text-red-500 text-center mb-3">
+            Please select a size first
+          </Text>
+        )}
 
         <TouchableOpacity
           onPressIn={handlePressIn}

@@ -32,17 +32,22 @@ import Animated, {
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLanguage } from "../context/LanguageContext";
-import { useCart } from "../context/CartContext";
+import { CartItem, getItemsTotal, useCart } from "../context/CartContext";
+import { useOrders } from "../context/OrderContext";
 
 export default function CheckoutScreen() {
   const router = useRouter();
   const params = useLocalSearchParams();
   const { t } = useLanguage();
-  const { cartItems, clearCart, total: itemsTotal } = useCart();
+  const { selectedItems, removeItems } = useCart();
+  const { addOrder } = useOrders();
   const [selectedAddress, setSelectedAddress] = useState<any>(null);
 
-  // Use all cart items for the order summary
-  const orderItems = cartItems;
+  // Only the items ticked in the cart are ordered. Once the order is placed they
+  // leave the cart, so keep them here to go on showing them behind the popup.
+  const [placedItems, setPlacedItems] = useState<CartItem[] | null>(null);
+  const orderItems = placedItems ?? selectedItems;
+  const itemsTotal = getItemsTotal(orderItems);
 
   useEffect(() => {
     if (params.address) {
@@ -77,7 +82,10 @@ export default function CheckoutScreen() {
     setTimeout(() => {
       setIsLoading(false);
       setShowSuccessModal(true);
-      clearCart(); // Clear the cart after successful payment simulation
+      // Payment is simulated: record the order and take its items out of the cart
+      setPlacedItems(orderItems);
+      addOrder(orderItems, grandTotal);
+      removeItems(orderItems.map((item) => item.id));
     }, 2000);
   };
 
@@ -132,6 +140,11 @@ export default function CheckoutScreen() {
       subscription.remove();
     };
   }, [currentStep]);
+
+  const canContinue =
+    currentStep === "Details"
+      ? orderItems.length > 0 && !!selectedAddress
+      : !!selectedMethod;
 
   const shippingFee = 5;
   const grandTotal = itemsTotal + shippingFee;
@@ -351,9 +364,12 @@ export default function CheckoutScreen() {
               {selectedAddress ? (
                 <TouchableOpacity
                   onPress={() =>
-                    router.push({
+                    router.replace({
                       pathname: "/address",
-                      params: { from: "checkout" },
+                      params: {
+                        from: "checkout",
+                        address: JSON.stringify(selectedAddress),
+                      },
                     })
                   }
                   activeOpacity={0.9}
@@ -711,15 +727,11 @@ export default function CheckoutScreen() {
               if (currentStep === "Details") {
                 setCurrentStep("Payment");
               } else {
-                if (!selectedMethod) {
-                  alert("Please select a payment method");
-                  return;
-                }
                 handlePlaceOrder();
               }
             }}
-            className={`${!selectedMethod && currentStep === "Payment" ? "bg-gray-300" : "bg-black"} w-full py-4 rounded-full items-center justify-center shadow-lg shadow-gray-400 mb-2`}
-            disabled={!selectedMethod && currentStep === "Payment"}
+            className={`${canContinue ? "bg-black" : "bg-gray-300"} w-full py-4 rounded-full items-center justify-center shadow-lg shadow-gray-400 mb-2`}
+            disabled={!canContinue}
           >
             <Text className="text-white font-lexend-bold text-lg">
               {currentStep === "Details" ? t("next") : t("place_order")}
@@ -769,7 +781,7 @@ export default function CheckoutScreen() {
               activeOpacity={0.9}
               onPress={() => {
                 setShowSuccessModal(false);
-                router.push("/home");
+                router.replace("/home");
               }}
               className="bg-black w-full py-4 rounded-full items-center justify-center shadow-lg"
             >

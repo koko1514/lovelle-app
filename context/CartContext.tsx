@@ -1,7 +1,9 @@
 import React, { createContext, useContext, useState, ReactNode } from "react";
 
 export interface CartItem {
-  id: number;
+  // One line per product, size and color, e.g. "1-M-Black"
+  id: string;
+  productId: number;
   title: string;
   price: string;
   variant: string;
@@ -11,44 +13,48 @@ export interface CartItem {
   scale: number;
 }
 
+export type NewCartItem = Omit<CartItem, "id" | "selected">;
+
 interface CartContextType {
   cartItems: CartItem[];
-  updateQuantity: (id: number, delta: number) => void;
-  toggleSelect: (id: number) => void;
-  removeItem: (id: number) => void;
-  clearCart: () => void;
+  selectedItems: CartItem[];
+  addItem: (item: NewCartItem) => void;
+  updateQuantity: (id: string, delta: number) => void;
+  toggleSelect: (id: string) => void;
+  removeItem: (id: string) => void;
+  removeItems: (ids: string[]) => void;
   total: number;
 }
 
-const initialCartItems: CartItem[] = [
-  {
-    id: 1,
-    title: "Black Flower Velvet",
-    price: "$700",
-    variant: "M / Black",
-    image: require("../assets/images/black-flower-velvet.png"),
-    quantity: 1,
-    selected: false,
-    scale: 1.5,
-  },
-  {
-    id: 2,
-    title: "Soft Peach Roselle",
-    price: "$550",
-    variant: "M / Pink",
-    image: require("../assets/images/soft-peach-roselle.png"),
-    quantity: 1,
-    selected: false,
-    scale: 1.5,
-  },
-];
-
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
-export const CartProvider = ({ children }: { children: ReactNode }) => {
-  const [cartItems, setCartItems] = useState<CartItem[]>(initialCartItems);
+export const getItemsTotal = (items: CartItem[]) =>
+  items.reduce(
+    (acc, item) => acc + Number(item.price.replace(/[$,]/g, "")) * item.quantity,
+    0
+  );
 
-  const updateQuantity = (id: number, delta: number) => {
+export const CartProvider = ({ children }: { children: ReactNode }) => {
+  const [cartItems, setCartItems] = useState<CartItem[]>([]);
+
+  const addItem = (newItem: NewCartItem) => {
+    const id = `${newItem.productId}-${newItem.variant}`;
+    setCartItems((items) =>
+      items.some((item) => item.id === id)
+        ? items.map((item) =>
+            item.id === id
+              ? {
+                  ...item,
+                  quantity: item.quantity + newItem.quantity,
+                  selected: true,
+                }
+              : item
+          )
+        : [...items, { ...newItem, id, selected: true }]
+    );
+  };
+
+  const updateQuantity = (id: string, delta: number) => {
     setCartItems((items) =>
       items.map((item) =>
         item.id === id
@@ -58,7 +64,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     );
   };
 
-  const toggleSelect = (id: number) => {
+  const toggleSelect = (id: string) => {
     setCartItems((items) =>
       items.map((item) =>
         item.id === id ? { ...item, selected: !item.selected } : item
@@ -66,29 +72,25 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     );
   };
 
-  const removeItem = (id: number) => {
-    setCartItems((items) => items.filter((item) => item.id !== id));
+  const removeItems = (ids: string[]) => {
+    setCartItems((items) => items.filter((item) => !ids.includes(item.id)));
   };
 
-  const clearCart = () => {
-    setCartItems([]);
-  };
+  const removeItem = (id: string) => removeItems([id]);
 
-  const total = cartItems
-    .filter((item) => item.selected)
-    .reduce((acc, item) => {
-      const price = parseInt(item.price.replace("$", ""));
-      return acc + price * item.quantity;
-    }, 0);
+  const selectedItems = cartItems.filter((item) => item.selected);
+  const total = getItemsTotal(selectedItems);
 
   return (
     <CartContext.Provider
       value={{
         cartItems,
+        selectedItems,
+        addItem,
         updateQuantity,
         toggleSelect,
         removeItem,
-        clearCart,
+        removeItems,
         total,
       }}
     >

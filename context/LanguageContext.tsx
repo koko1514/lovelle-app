@@ -173,6 +173,10 @@ const translations: Translations = {
 
   // Cart
   your_cart: { English: "Your Cart", "Bahasa Indonesia": "Keranjang Anda" },
+  cart_empty: {
+    English: "Your cart is currently empty",
+    "Bahasa Indonesia": "Keranjang Anda masih kosong",
+  },
   remove: { English: "Remove", "Bahasa Indonesia": "Hapus" },
 
   // Checkout
