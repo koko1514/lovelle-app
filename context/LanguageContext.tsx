@@ -246,6 +246,10 @@ const translations: Translations = {
     English: "Search Results",
     "Bahasa Indonesia": "Hasil Pencarian",
   },
+  no_search_results: {
+    English: "No dresses found. Try another word.",
+    "Bahasa Indonesia": "Gaun tidak ditemukan. Coba kata lain.",
+  },
   search_suggestions: {
     English: "Search Suggestions",
     "Bahasa Indonesia": "Saran Pencarian",

@@ -18,104 +18,17 @@ import Animated, {
 } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLanguage } from "../context/LanguageContext";
+import { useWishlist } from "../context/WishlistContext";
+import { Product, products } from "../data/products";
+import { getSuggestions, popularSearches, searchProducts } from "../data/search";
 
 const { width } = Dimensions.get("window");
 const cardWidth = (width - 48) / 2; // 24px padding each side, 16px gap
 
-const popularSearches = [
-  "mini dress",
-  "corset",
-  "new collection",
-  "party outfit",
-  "pink dress",
-  "night look",
-];
-
-const searchSuggestions = [
-  {
-    id: 1,
-    title: "Parisienne Lace Set",
-    price: "$630",
-    image: require("../assets/images/parisienne-laces-set.png"),
-    isHot: true,
-  },
-  {
-    id: 2,
-    title: "Elegant Red Lace",
-    price: "$500",
-    image: require("../assets/images/elegant-red-lace.png"),
-    isHot: false,
-  },
-  {
-    id: 3,
-    title: "Beige Feather Lace",
-    price: "$650",
-    image: require("../assets/images/beiged-feather-lace.png"),
-    isHot: true,
-  },
-  {
-    id: 4,
-    title: "Soft Peach Roselle",
-    price: "$550",
-    image: require("../assets/images/soft-peach-roselle.png"),
-    isHot: false,
-  },
-];
-
-const miniDressResults = [
-  {
-    id: 1,
-    title: "Pink Blush Rosy",
-    price: "$520",
-    image: require("../assets/images/pink-blush-rosy.png"), // Matching pink style
-    isHot: false,
-  },
-  {
-    id: 2,
-    title: "Soft Peach Roselle",
-    price: "$550",
-    image: require("../assets/images/soft-peach-roselle.png"),
-    isHot: false,
-  },
-  {
-    id: 3,
-    title: "Black Flower Velvet",
-    price: "$700",
-    image: require("../assets/images/black-flower-velvet.png"),
-    isHot: false,
-  },
-  {
-    id: 4,
-    title: "Classic Night Muse",
-    price: "$400",
-    image: require("../assets/images/classic-night-muse.png"), // Matching dark style
-    isHot: true,
-  },
-  {
-    id: 5,
-    title: "Nude Velvet Lace",
-    price: "$650",
-    image: require("../assets/images/nude-velvet-lace.png"),
-    isHot: false,
-  },
-  {
-    id: 6,
-    title: "Garden of Eden",
-    price: "$420",
-    image: require("../assets/images/garden-of-eden.png"), // Matching floral/pink style
-    isDiscount: true,
-    discount: "-40%",
-  },
-];
-
-const dropdownSuggestions = [
-  "Mini",
-  "Mini Dress",
-  "Blossom",
-  "Amorrete",
-  "Midnight",
-  "Muse",
-];
+// Shown before anything is typed
+const suggestedProducts = [16, 8, 13, 2]
+  .map((id) => products.find((product) => product.id === id))
+  .filter((product): product is Product => !!product);
 
 const HighlightText = ({ text, query }: { text: string; query: string }) => {
   if (!query)
@@ -146,12 +59,14 @@ export default function SearchScreen() {
   const [searchText, setSearchText] = useState("");
   const [showDropdown, setShowDropdown] = useState(false);
 
-  const isMiniDress = searchText.toLowerCase() === "mini dress";
-  const displayedData = isMiniDress ? miniDressResults : searchSuggestions;
+  const { toggleFavorite, isFavorite } = useWishlist();
 
-  const filteredSuggestions = dropdownSuggestions.filter((item) =>
-    item.toLowerCase().includes(searchText.toLowerCase()),
-  );
+  const hasQuery = searchText.trim().length > 0;
+  const results = searchProducts(searchText);
+  const noResults = hasQuery && results.length === 0;
+  const displayedData = results.length > 0 ? results : suggestedProducts;
+
+  const filteredSuggestions = getSuggestions(searchText);
 
   const isSearching = showDropdown && filteredSuggestions.length > 0;
 
@@ -207,6 +122,8 @@ export default function SearchScreen() {
                 placeholderTextColor="#9CA3AF"
                 className="flex-1 ml-2 font-lexend text-xs text-black"
                 onFocus={() => searchText.length > 0 && setShowDropdown(true)}
+                onSubmitEditing={() => setShowDropdown(false)}
+                returnKeyType="search"
               />
             </View>
 
@@ -242,10 +159,17 @@ export default function SearchScreen() {
       <Animated.ScrollView
         entering={FadeInDown.delay(150).duration(400)}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        onScrollBeginDrag={() => setShowDropdown(false)}
         className="flex-1"
       >
         {/* Search Content */}
-        {!isMiniDress && (
+        {noResults && (
+          <Text className="font-lexend text-sm text-gray-400 px-5 mt-4">
+            {t("no_search_results")}
+          </Text>
+        )}
+        {(!hasQuery || noResults) && (
           <View className="px-2 mt-4">
             <Text className="font-lexend-bold text-xl mb-4">
               {t('popular_searches')}
@@ -254,7 +178,7 @@ export default function SearchScreen() {
               {popularSearches.map((item, index) => (
                 <TouchableOpacity
                   key={index}
-                  onPress={() => setSearchText(item)}
+                  onPress={() => handleSelectSuggestion(item)}
                   className="px-3 py-2.5 rounded-full bg-white shadow-sm shadow-black border border-gray-100"
                 >
                   <Text className="font-lexend text-xs text-black">{item}</Text>
@@ -267,14 +191,25 @@ export default function SearchScreen() {
         {/* Dynamic Grid (Suggestions or Results) */}
         <View className="px-5 mt-3">
           <Text className="font-lexend-bold text-xl mb-4">
-            {isMiniDress ? t("search_results") : t("search_suggestions")}
+            {results.length > 0 ? t("search_results") : t("search_suggestions")}
           </Text>
           <View className="flex-row flex-wrap justify-between">
             {displayedData.map((item) => (
-              <View key={item.id} style={{ width: cardWidth }} className="mb-6">
+              <TouchableOpacity
+                key={item.id}
+                activeOpacity={0.8}
+                onPress={() =>
+                  router.push({
+                    pathname: "/product-detail",
+                    params: { id: item.id },
+                  })
+                }
+                style={{ width: cardWidth }}
+                className="mb-6"
+              >
                 <View className="relative h-48 rounded-2xl bg-gray-100 overflow-hidden">
                   <Image
-                    source={item.image}
+                    source={item.modelImage || item.image}
                     className="w-full h-80"
                     style={{ position: "absolute", top: 0 }}
                     resizeMode="cover"
@@ -286,17 +221,22 @@ export default function SearchScreen() {
                       </Text>
                     </View>
                   )}
-                  {/* @ts-ignore */}
                   {item.isDiscount && (
                     <View className="absolute top-2 left-2 bg-black px-2 py-0.5 rounded-md">
                       <Text className="text-[10px] font-lexend-bold text-white">
-                        {/* @ts-ignore */}
                         {item.discount}
                       </Text>
                     </View>
                   )}
-                  <TouchableOpacity className="absolute top-2 right-2 w-8 h-8 items-center justify-center rounded-full bg-white/80">
-                    <Ionicons name="heart-outline" size={18} color="black" />
+                  <TouchableOpacity
+                    onPress={() => toggleFavorite(item.id)}
+                    className="absolute top-2 right-2 w-8 h-8 items-center justify-center rounded-full bg-white/80"
+                  >
+                    <Ionicons
+                      name={isFavorite(item.id) ? "heart" : "heart-outline"}
+                      size={18}
+                      color="black"
+                    />
                   </TouchableOpacity>
                 </View>
                 <Text className="font-lexend text-sm mt-3 text-black">
@@ -305,7 +245,7 @@ export default function SearchScreen() {
                 <Text className="font-lexend-bold text-sm mt-1 text-black">
                   {item.price}
                 </Text>
-              </View>
+              </TouchableOpacity>
             ))}
           </View>
         </View>

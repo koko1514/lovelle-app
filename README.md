@@ -6,7 +6,7 @@ A mobile shopping app prototype for a fashion brand concept. I built the app for
 
 ## What you can do
 
-- Browse dresses and filter them by New, Popular, or Sale
+- Browse dresses, filter them by New, Popular, or Sale, and search by name, color, or style
 - Open a product to see its photos, colors, sizes, and size chart
 - Save dresses to a wishlist
 - Add items to the cart, then choose which ones to check out
@@ -17,7 +17,7 @@ A mobile shopping app prototype for a fashion brand concept. I built the app for
 
 ## What is simulated
 
-This is a prototype with no server behind it. Search, help chat replies, sign-in, the verification code, payment, and order tracking are simulated, and the products and profile are sample data. The cart and orders reset when the app closes.
+This is a prototype with no server behind it. Help chat replies, sign-in, the verification code, payment, and order tracking are simulated, and the products and profile are sample data. The cart and orders reset when the app closes.
 
 ## Run it
 
@@ -40,5 +40,5 @@ React Native, Expo (Expo Router), TypeScript, and NativeWind.
 | --- | --- |
 | `app/` | One file per screen |
 | `context/` | Cart, orders, wishlist, and language |
-| `data/` | Products and chat replies |
+| `data/` | Products, search, and chat replies |
 | `components/` | Bottom navigation |
