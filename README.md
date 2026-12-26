@@ -1,50 +1,44 @@
-# Welcome to your Expo app 👋
+# Lovelle
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A mobile shopping app prototype for a fashion brand concept. I built the app for a friend's project, based on my friend's design.
 
-## Get started
+![Welcome, home, product, and cart screens](docs/screens.jpg)
 
-1. Install dependencies
+## What you can do
 
-   ```bash
-   npm install
-   ```
+- Browse dresses and filter them by New, Popular, or Sale
+- Open a product to see its photos, colors, sizes, and size chart
+- Save dresses to a wishlist
+- Add items to the cart, then choose which ones to check out
+- Pick an address and a payment method, and place an order
+- See the new order in My Orders, or buy a past order again
+- Follow ready-made questions in the help chat
+- Switch between English and Indonesian
 
-2. Start the app
+## What is simulated
 
-   ```bash
-   npx expo start
-   ```
+This is a prototype with no server behind it. Search, help chat replies, sign-in, the verification code, payment, and order tracking are simulated, and the products and profile are sample data. The cart and orders reset when the app closes.
 
-In the output, you'll find options to open the app in a
+## Run it
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+You need [Node.js](https://nodejs.org).
 
 ```bash
-npm run reset-project
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Press `w` to open it in a browser, or `a` for an Android emulator.
 
-## Learn more
+## Built with
 
-To learn more about developing your project with Expo, look at the following resources:
+React Native, Expo (Expo Router), TypeScript, and NativeWind.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Where things are
 
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+| Folder | Contents |
+| --- | --- |
+| `app/` | One file per screen |
+| `context/` | Cart, orders, wishlist, and language |
+| `data/` | Products and chat replies |
+| `components/` | Bottom navigation |
